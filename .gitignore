@@ -1,0 +1,13 @@
+# Python virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# API keys and local configuration
+.env
+.env.*
+
+# Personal workspace files
+workspace/
