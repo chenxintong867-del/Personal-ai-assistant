@@ -34,3 +34,10 @@ def test_reject_unsupported_file(tmp_path):
 
     result = read_workspace_file("example.py")
     assert result == "不支持的文件类型"
+
+def test_invalid_encoding(tmp_path):
+    test_file = tmp_path / "bad_encoding.txt"
+    test_file.write_bytes(b"\xff")
+
+    result = read_workspace_file("bad_encoding.txt")
+    assert result == "文件读取失败(UnicodeDecodeError)"
