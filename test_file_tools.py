@@ -1,0 +1,36 @@
+import pytest
+import file_tools
+
+from file_tools import read_workspace_file
+
+
+@pytest.fixture(autouse=True)
+def use_temp_workspace(tmp_path, monkeypatch):
+    monkeypatch.setattr(file_tools, "WORKSPACE", tmp_path)
+
+
+def test_temporary_file(tmp_path):
+    test_file = tmp_path / "sample.txt"
+    test_file.write_text("Hello Agent", encoding="utf-8")
+
+    result = read_workspace_file("sample.txt")  
+    assert result == "Hello Agent"
+
+def test_reject_outside_workspace():
+    result = read_workspace_file("../hello_world.py")
+    assert result == "拒绝访问：超出工作区"
+
+def test_file_not_found():
+    result = read_workspace_file("missing.txt")
+    assert result == "文件不存在"
+
+def test_reject_directory():
+    result = read_workspace_file(".")
+    assert result == "目标不是普通文件"
+
+def test_reject_unsupported_file(tmp_path):
+    test_file = tmp_path / "example.py"
+    test_file.write_text("123456", encoding="utf-8")
+
+    result = read_workspace_file("example.py")
+    assert result == "不支持的文件类型"

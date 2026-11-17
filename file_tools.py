@@ -32,5 +32,9 @@ def read_workspace_file(filename):
         return "不支持的文件类型"
     
     # 5. 正常读取
-    content = file_path.read_text(encoding="utf-8")
-    return content
+    try:
+        content = file_path.read_text(encoding="utf-8")
+        return content
+
+    except (OSError, UnicodeError) as error:
+        return f"文件读取失败({type(error).__name__})"
