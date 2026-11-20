@@ -38,3 +38,14 @@ def read_workspace_file(filename):
 
     except (OSError, UnicodeError) as error:
         return f"文件读取失败({type(error).__name__})"
+
+def search_workspace_file(keyword: str) -> list[str]:
+    matches = []
+
+    for item in WORKSPACE.iterdir():
+        if item.is_file():
+            file_name = item.name
+            if keyword.lower() in file_name.lower():
+                matches.append(file_name)
+
+    return matches

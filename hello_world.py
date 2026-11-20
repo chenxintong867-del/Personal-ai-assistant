@@ -2,7 +2,7 @@ import asyncio
 
 import os
 
-from file_tools import list_workspace_files, read_workspace_file
+from file_tools import list_workspace_files, read_workspace_file,search_workspace_file
 
 from agents import (
     Agent, 
@@ -27,6 +27,12 @@ def read_file_tool(filename: str) -> str:
     print("TRACE:文件读取工具已执行")
     return read_workspace_file(filename)
 
+@function_tool
+def search_file_tool(keyword: str) -> list[str]:
+    """根据关键词搜索workspace中的文件名,忽略大小写。"""
+    print("TRACE:文件搜索工具已执行")
+    return search_workspace_file(keyword)
+
 async def main():
     client = AsyncOpenAI(
         api_key=os.environ["DEEPSEEK_API_KEY"],     #证明你有权限使用 DeepSeek API。
@@ -41,11 +47,11 @@ async def main():
     agent = Agent(
         name="Assistant",
         model=model,
-        tools=[list_files_tool,read_file_tool],
+        tools=[list_files_tool,read_file_tool,search_file_tool],
         instructions="通过工具获取文件信息，而不是猜测",
     )
 
-    result = await Runner.run(agent, "请读取 python_notes.txt,并总结我已经学习了哪些 Python 知识。")
+    result = await Runner.run(agent, "请在 workspace 中搜索文件名包含 PYTHON 的文件，并列出匹配的文件名。")
     print(result.final_output)
     # Function calls itself,
     # Looping in smaller pieces,

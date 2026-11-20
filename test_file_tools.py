@@ -1,7 +1,7 @@
 import pytest
 import file_tools
 
-from file_tools import read_workspace_file
+from file_tools import read_workspace_file, search_workspace_file
 
 
 @pytest.fixture(autouse=True)
@@ -41,3 +41,17 @@ def test_invalid_encoding(tmp_path):
 
     result = read_workspace_file("bad_encoding.txt")
     assert result == "文件读取失败(UnicodeDecodeError)"
+
+def test_search_case_insensitive(tmp_path):
+    test_file = tmp_path / "Python_Notes.txt"
+    test_file.write_text("测试内容", encoding ="utf-8")
+
+    result = search_workspace_file("python")
+    assert result == ["Python_Notes.txt"]
+
+def test_search_no_match(tmp_path):
+    test_file = tmp_path / "notes.txt"
+    test_file.write_text("test", encoding="utf-8")
+
+    result = search_workspace_file("python")
+    assert result == []
