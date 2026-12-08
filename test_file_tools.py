@@ -1,8 +1,7 @@
 import pytest
 import file_tools
 
-from file_tools import read_workspace_file, search_workspace_file
-
+from file_tools import read_workspace_file, search_workspace_file, list_workspace_files
 
 @pytest.fixture(autouse=True)
 def use_temp_workspace(tmp_path, monkeypatch):
@@ -55,3 +54,20 @@ def test_search_no_match(tmp_path):
 
     result = search_workspace_file("python")
     assert result == []
+
+def test_list_files(tmp_path):
+    test_file = tmp_path / "notes.txt"
+    test_file.write_text("Hello", encoding="utf-8")
+    test_dir = tmp_path / "subdir"
+    test_dir.mkdir()
+
+    result = list_workspace_files()
+    assert result == ["notes.txt"]
+
+def test_list_missing_workspace(tmp_path, monkeypatch):
+    missing_dir = tmp_path / "missing_wrkspace"
+
+    monkeypatch.setattr(file_tools, "WORKSPACE", missing_dir)
+
+    with pytest.raises(FileNotFoundError):
+        list_workspace_files()

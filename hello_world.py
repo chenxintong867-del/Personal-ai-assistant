@@ -15,11 +15,19 @@ from agents import (
 
 set_tracing_disabled(True)
 
+def get_file_list_message() -> str:
+    try:
+        files = list_workspace_files()
+        return str(files)
+
+    except FileNotFoundError:
+        return "文件列表获取失败： 工作区不存在"
+
 @function_tool
-def list_files_tool() -> list[str]:
+def list_files_tool() -> str:
     """列出 workspace 文件夹中的文件名，不修改文件。"""
     print("TRACE:文件列表工具已执行")
-    return list_workspace_files()
+    return get_file_list_message()
 
 @function_tool
 def read_file_tool(filename: str) -> str:
@@ -47,15 +55,18 @@ async def main():
     agent = Agent(
         name="Assistant",
         model=model,
-        tools=[list_files_tool,read_file_tool,search_file_tool],
+        tools=[list_files_tool, read_file_tool, search_file_tool],
         instructions="通过工具获取文件信息，而不是猜测",
     )
 
-    result = await Runner.run(agent, "请在 workspace 中搜索文件名包含 PYTHON 的文件，并列出匹配的文件名。")
+    user_input = input("请输入任务：").strip()
+
+    if not user_input:
+        print("任务不能为空")
+        return
+
+    result = await Runner.run(agent, user_input)
     print(result.final_output)
-    # Function calls itself,
-    # Looping in smaller pieces,
-    # Endless by design.
 
 
 if __name__ == "__main__":
